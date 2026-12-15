@@ -162,9 +162,13 @@ var status = baseclass.extend({
 			]);
 
 			return callSetInitAction(action)
-				.then(function() {
-					self.pollServiceStatus(expectedRunning, function() {
+				.then(function(response) {
+					if (!response || response.result !== true)
+						throw new Error(_('ZeroTier rejected the requested action'));
+					self.pollServiceStatus(expectedRunning, function(success) {
 						ui.hideModal();
+						if (!success)
+							ui.addNotification(null, E('p', {}, _('The service did not reach the expected state in time.')), 'error');
 						self.getServiceStatus().then(updateStatus).then(notifyServiceChanged);
 					});
 				})
@@ -186,7 +190,9 @@ var status = baseclass.extend({
 				E('p', { class: 'spinning' }, message)
 			]);
 			return callSetInitAction(action)
-				.then(function() {
+				.then(function(response) {
+					if (!response || response.result !== true)
+						throw new Error(_('ZeroTier rejected the requested action'));
 					return self.getServiceStatus().then(updateStatus);
 				})
 				.catch(function(err) {
