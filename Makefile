@@ -9,7 +9,7 @@ PKG_NAME:=luci-app-zerotier
 PKG_MAINTAINER:=Ser9ei <it4notice@proton.me>
 PKG_LICENSE:=GPL-3.0-only
 PKG_VERSION:=1.2.4
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)
 
 LUCI_TITLE:=LuCI for ZeroTier
