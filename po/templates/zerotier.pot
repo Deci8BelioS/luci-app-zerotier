@@ -459,3 +459,9 @@ msgstr ""
 #: applications/luci-app-zerotier/htdocs/luci-static/resources/zerotier/status.js:105
 msgid "ZeroTier is an open source, cross-platform and easy to use virtual LAN."
 msgstr ""
+
+msgid "ZeroTier rejected the requested action"
+msgstr ""
+
+msgid "The service did not reach the expected state in time."
+msgstr ""
