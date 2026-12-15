@@ -1,0 +1,142 @@
+name: Build ZeroTier LuCI APKs
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential fakeroot libssl-dev zlib1g-dev pkg-config openssl
+      - name: Build, package and verify
+        shell: bash
+        env:
+          XQLED_APK_SIGNING_KEY: ${{ secrets.XQLED_APK_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          builder=$(mktemp "$RUNNER_TEMP/build-zerotier.XXXXXX")
+          trap 'rm -f -- "$builder"' EXIT
+          cat >"$builder" <<'BUILD_SCRIPT'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          
+          if (( $# < 1 || $# > 2 )); then
+              echo "Uso: $0 DIRECTORIO_FUENTE [DIRECTORIO_SALIDA]" >&2
+              exit 2
+          fi
+          source_dir=$(realpath "$1")
+          output_dir=$(realpath -m "${2:-./dist}")
+          [[ -f "$source_dir/Makefile" && -f "$source_dir/po/es/zerotier.po" ]]
+          version=$(sed -n 's/^PKG_VERSION:=//p' "$source_dir/Makefile")
+          release=$(sed -n 's/^PKG_RELEASE:=//p' "$source_dir/Makefile")
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $release =~ ^[0-9]+$ ]]
+          package_version="$version-r$release"
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          umask 022
+          
+          if [[ -n ${XQLED_APK_SIGNING_KEY:-} ]]; then
+              SIGNING_KEY="$work/private.pem"
+              (umask 077; printf '%s\n' "$XQLED_APK_SIGNING_KEY" > "$SIGNING_KEY")
+              unset XQLED_APK_SIGNING_KEY
+          fi
+
+          apk_bin=${APK_BIN:-}
+          po2lmo_bin=${PO2LMO_BIN:-}
+          checkout() {
+              git init -q "$1"
+              git -C "$1" fetch -q --depth=1 "$2" "$3"
+              git -C "$1" checkout -q --detach FETCH_HEAD
+          }
+          
+          if [[ -z $apk_bin ]]; then
+              checkout "$work/apk-tools" https://github.com/alpinelinux/apk-tools.git b5a31c0d865342ad80be10d68f1bb3d3ad9b0866
+              # The upstream Makefile does not enable its strlcpy fallback on older glibc.
+              cp "$work/apk-tools/portability/strlcpy.c" "$work/apk-tools/src/strlcpy_compat.c"
+              sed -i '/solver.o trust.o version.o/s/version.o/version.o strlcpy_compat.o/' "$work/apk-tools/src/Makefile"
+              for file in tar.c database.c io.c; do
+                  sed -i '1i #include <stddef.h>\nsize_t strlcpy(char *, const char *, size_t);' "$work/apk-tools/src/$file"
+              done
+              make -C "$work/apk-tools" -j"$(nproc)" VERSION=3.0.5 LUA=no ZSTD=no DOC=no URL_BACKEND=wget
+              apk_bin="$work/apk-tools/src/apk"
+              export LD_LIBRARY_PATH="$work/apk-tools/src${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          fi
+          if [[ -z $po2lmo_bin ]]; then
+              checkout "$work/luci" https://github.com/openwrt/luci.git 75a306df84a020c57a631ef5b4c02ace56d93387
+              make -C "$work/luci/modules/luci-base/src" po2lmo
+              po2lmo_bin="$work/luci/modules/luci-base/src/po2lmo"
+          fi
+          
+          owner=()
+          if (( EUID != 0 )); then
+              owner=(fakeroot)
+          fi
+          sign_args=()
+          if [[ -n ${SIGNING_KEY:-} ]]; then
+              [[ -r "$SIGNING_KEY" ]]
+              sign_args=(--sign-key "$SIGNING_KEY")
+              mkdir "$work/trusted"
+              openssl pkey -in "$SIGNING_KEY" -pubout -out "$work/trusted/signing.pem"
+              if [[ -n ${EXPECTED_PUBLIC_KEY:-} ]]; then
+                  openssl pkey -pubin -in "$EXPECTED_PUBLIC_KEY" -outform DER -out "$work/expected.der"
+                  openssl pkey -pubin -in "$work/trusted/signing.pem" -outform DER -out "$work/actual.der"
+                  cmp "$work/expected.der" "$work/actual.der"
+              fi
+          elif [[ -n ${EXPECTED_PUBLIC_KEY:-} ]]; then
+              echo "EXPECTED_PUBLIC_KEY requiere SIGNING_KEY." >&2
+              exit 2
+          fi
+          
+          app="$work/app"
+          lang="$work/lang"
+          mkdir -p "$app/www" "$lang/usr/lib/lua/luci/i18n" "$work/out" "$output_dir"
+          cp -a "$source_dir/htdocs/." "$app/www/"
+          cp -a "$source_dir/root/usr" "$app/"
+          sed -i "s|^readonly LUCI_ZEROTIER_VERSION=.*|readonly LUCI_ZEROTIER_VERSION=\"$version\"|" \
+              "$app/usr/libexec/rpcd/luci.zerotier"
+          chmod 0755 "$app/usr/libexec/rpcd/luci.zerotier"
+          "$po2lmo_bin" "$source_dir/po/es/zerotier.po" "$lang/usr/lib/lua/luci/i18n/zerotier.es.lmo"
+          test -s "$lang/usr/lib/lua/luci/i18n/zerotier.es.lmo"
+          
+          cat >"$work/post-install" <<'HOOK'
+          #!/bin/sh
+          [ "${IPKG_NO_SCRIPT:-}" = 1 ] && exit 0
+          [ -z "${IPKG_INSTROOT:-}" ] || exit 0
+          rm -f /tmp/luci-indexcache*
+          /etc/init.d/rpcd reload >/dev/null 2>&1 || :
+          exit 0
+          HOOK
+          
+          pack() {
+              local name=$1 source=$2 dependencies=$3 description=$4
+              shift 4
+              "${owner[@]}" "$apk_bin" mkpkg --compression deflate \
+                  --info "name:$name" --info "version:$package_version" --info arch:noarch \
+                  --info license:GPL-3.0-only --info "depends:$dependencies" \
+                  --info "description:$description" --files "$source" \
+                  --output "$work/out/$name-$package_version.apk" "${sign_args[@]}" "$@"
+          }
+          pack luci-app-zerotier "$app" 'luci-base zerotier' 'LuCI for ZeroTier' \
+              --script "post-install:$work/post-install" --script "post-upgrade:$work/post-install"
+          pack luci-i18n-zerotier-es "$lang" "luci-app-zerotier=$package_version" 'Spanish translation for LuCI ZeroTier'
+          
+          if (( ${#sign_args[@]} )); then
+              "$apk_bin" --keys-dir "$work/trusted" verify "$work/out/"*.apk
+          else
+              echo "Paquetes sin firmar. Usa SIGNING_KEY para instalarlos con verificación de firma."
+          fi
+          cp "$work/out/"*.apk "$output_dir/"
+          printf 'Paquetes generados en %s\n' "$output_dir"
+          BUILD_SCRIPT
+          bash "$builder" . dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zerotier-luci-apks
+          path: dist/*.apk
+          if-no-files-found: error
