@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: zerotier-release
+  cancel-in-progress: false
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -20,6 +23,10 @@ jobs:
           XQLED_APK_SIGNING_KEY: ${{ secrets.XQLED_APK_SIGNING_KEY }}
         run: |
           set -euo pipefail
+          if [[ -z "$XQLED_APK_SIGNING_KEY" ]]; then
+            echo "::error::Set the XQLED_APK_SIGNING_KEY repository secret before publishing."
+            exit 1
+          fi
           builder=$(mktemp "$RUNNER_TEMP/build-zerotier.XXXXXX")
           trap 'rm -f -- "$builder"' EXIT
           cat >"$builder" <<'BUILD_SCRIPT'
@@ -83,6 +90,11 @@ jobs:
               sign_args=(--sign-key "$SIGNING_KEY")
               mkdir "$work/trusted"
               openssl pkey -in "$SIGNING_KEY" -pubout -out "$work/trusted/signing.pem"
+              openssl pkey -pubin -in "$work/trusted/signing.pem" -outform DER -out "$work/signing.der"
+              printf '%s  %s\n' c20efdbb6621cdff91a224446eb4f4c557619cd1a4ca9b935e326b3a72317643 "$work/signing.der" | sha256sum --check --status || {
+                  echo "::error::The signing key does not match the XQLED public key trusted by Vanilla."
+                  exit 1
+              }
               if [[ -n ${EXPECTED_PUBLIC_KEY:-} ]]; then
                   openssl pkey -pubin -in "$EXPECTED_PUBLIC_KEY" -outform DER -out "$work/expected.der"
                   openssl pkey -pubin -in "$work/trusted/signing.pem" -outform DER -out "$work/actual.der"
@@ -135,8 +147,39 @@ jobs:
           printf 'Paquetes generados en %s\n' "$output_dir"
           BUILD_SCRIPT
           bash "$builder" . dist
+      - name: Generate checksums
+        run: cd dist && sha256sum *.apk > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: zerotier-luci-apks
-          path: dist/*.apk
+          path: |
+            dist/*.apk
+            dist/SHA256SUMS
           if-no-files-found: error
+  release:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: zerotier-luci-apks
+          path: dist
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^PKG_VERSION:=//p' Makefile)
+          revision=$(sed -n 's/^PKG_RELEASE:=//p' Makefile)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$revision" =~ ^[0-9]+$ ]]
+          (cd dist && sha256sum --check SHA256SUMS)
+          tag="v$version-r$revision"
+          gh release create "$tag" --target "$GITHUB_SHA" --title "LuCI ZeroTier $tag" \
+            --notes "Signed ZeroTier LuCI APK and separate Spanish translation for OpenWrt 25.12." \
+            dist/*.apk dist/SHA256SUMS
