@@ -20,6 +20,7 @@ jobs:
       - name: Build, package and verify
         shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
           XQLED_APK_SIGNING_KEY: ${{ secrets.XQLED_APK_SIGNING_KEY }}
         run: |
           set -euo pipefail
@@ -143,18 +144,32 @@ jobs:
           else
               echo "Paquetes sin firmar. Usa SIGNING_KEY para instalarlos con verificación de firma."
           fi
-          cp "$work/out/"*.apk "$output_dir/"
+          tag="v$package_version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+              mkdir "$work/published"
+              gh release download "$tag" --pattern '*.apk' --dir "$work/published"
+              install -m 0644 "$work/published/luci-app-zerotier-$package_version.apk" "$work/out/"
+              install -m 0644 "$work/published/luci-i18n-zerotier-es-$package_version.apk" "$work/out/"
+          fi
+          "$apk_bin" --keys-dir "$work/trusted" verify "$work/out/"*.apk
+          "$apk_bin" --keys-dir "$work/trusted" mkndx --sign-key "$SIGNING_KEY" \
+              --output "$work/out/packages.adb" "$work/out/"*.apk
+          "$apk_bin" --keys-dir "$work/trusted" verify "$work/out/packages.adb"
+          install -m 0644 "$work/trusted/signing.pem" "$work/out/xqled.pem"
+          cp "$work/out/"* "$output_dir/"
           printf 'Paquetes generados en %s\n' "$output_dir"
           BUILD_SCRIPT
           bash "$builder" . dist
       - name: Generate checksums
-        run: cd dist && sha256sum *.apk > SHA256SUMS
+        run: cd dist && sha256sum *.apk packages.adb xqled.pem > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: zerotier-luci-apks
           path: |
             dist/*.apk
             dist/SHA256SUMS
+            dist/packages.adb
+            dist/xqled.pem
           if-no-files-found: error
   release:
     needs: package
@@ -180,6 +195,10 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$revision" =~ ^[0-9]+$ ]]
           (cd dist && sha256sum --check SHA256SUMS)
           tag="v$version-r$revision"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/packages.adb dist/xqled.pem
+            exit 0
+          fi
           gh release create "$tag" --target "$GITHUB_SHA" --title "LuCI ZeroTier $tag" \
             --notes "Signed ZeroTier LuCI APK and separate Spanish translation for OpenWrt 25.12." \
-            dist/*.apk dist/SHA256SUMS
+            dist/*.apk dist/SHA256SUMS dist/packages.adb dist/xqled.pem
