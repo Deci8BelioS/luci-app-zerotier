@@ -1,0 +1,332 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A unique 16-digit hexadecimal identifier for a ZeroTier virtual network."
+msgstr "Identificador hexadecimal único de 16 dígitos de una red virtual de ZeroTier."
+
+msgid "Absolute path to the optional local.conf file."
+msgstr "Ruta absoluta del archivo opcional local.conf."
+
+msgid "Active"
+msgstr "Activa"
+
+msgid "Active Networks"
+msgstr "Redes activas"
+
+msgid "Allow DNS"
+msgstr "Permitir DNS"
+
+msgid "Allow ZeroTier to set DNS servers."
+msgstr "Permitir que ZeroTier configure los servidores DNS."
+
+msgid "Allow ZeroTier to set IP addresses and routes (local/private ranges only)."
+msgstr "Permitir que ZeroTier configure direcciones IP y rutas de ámbito local o privado."
+
+msgid "Allow ZeroTier to set global/public/non-private IP addresses and routes."
+msgstr "Permitir que ZeroTier configure direcciones IP y rutas públicas."
+
+msgid "Allow ZeroTier to set the default route on the system."
+msgstr "Permitir que ZeroTier configure la ruta predeterminada del sistema."
+
+msgid "Allow default route"
+msgstr "Permitir la ruta predeterminada"
+
+msgid "Allow forward"
+msgstr "Permitir el reenvío"
+
+msgid "Allow forward traffic from/to the ZeroTier network."
+msgstr "Permitir el reenvío de tráfico desde y hacia la red ZeroTier."
+
+msgid "Allow global IP/route"
+msgstr "Permitir IP y rutas públicas"
+
+msgid "Allow input"
+msgstr "Permitir la entrada"
+
+msgid "Allow input traffic"
+msgstr "Permitir tráfico entrante"
+
+msgid "Allow input traffic from the ZeroTier network."
+msgstr "Permitir tráfico entrante desde la red ZeroTier."
+
+msgid "Allow input traffic to the ZeroTier daemon."
+msgstr "Permitir tráfico entrante al servicio ZeroTier."
+
+msgid "Allow managed IP/route"
+msgstr "Permitir IP y rutas gestionadas"
+
+msgid "Client secret"
+msgstr "Secreto del cliente"
+
+msgid "Collecting data…"
+msgstr "Recopilando datos…"
+
+msgid "Config path"
+msgstr "Ruta de configuración"
+
+msgid "Configuration"
+msgstr "Configuración"
+
+msgid "Copy config path"
+msgstr "Copiar el directorio de configuración"
+
+msgid "Copy the contents of the persistent configuration directory to memory instead of linking it, this avoids writing to flash."
+msgstr "Copia el contenido del directorio de configuración persistente a la memoria en vez de enlazarlo. Así se evitan escrituras en la memoria flash."
+
+msgid "Create or manage your ZeroTier network and authorize clients."
+msgstr "Crea o gestiona tu red ZeroTier y autoriza a los clientes."
+
+msgid "Disable"
+msgstr "Desactivar"
+
+msgid "Disabled"
+msgstr "Desactivado"
+
+msgid "Disabled in Global configuration"
+msgstr "Desactivado en la configuración general"
+
+msgid "Disabling ZeroTier service"
+msgstr "Desactivando el servicio ZeroTier"
+
+msgid "Dismiss"
+msgstr "Cerrar"
+
+msgid "Enable"
+msgstr "Activar"
+
+msgid "Enable network address and port translation (NAT) for outbound traffic for this network."
+msgstr "Activar la traducción de direcciones y puertos (NAT) para el tráfico saliente de esta red."
+
+msgid "Enabled"
+msgstr "Activado"
+
+msgid "Enabling ZeroTier service"
+msgstr "Activando el servicio ZeroTier"
+
+msgid "Failed to perform the requested service action: %s"
+msgstr "No se ha podido realizar la acción solicitada en el servicio: %s"
+
+msgid "For further information, see"
+msgstr "Para más información, consulta"
+
+msgid "Forward interfaces"
+msgstr "Interfaces de reenvío"
+
+msgid "Global configuration"
+msgstr "Configuración general"
+
+msgid "Grant access to ZeroTier configuration"
+msgstr "Conceder acceso a la configuración de ZeroTier"
+
+msgid "IP Address"
+msgstr "Dirección IP"
+
+msgid "Inactive"
+msgstr "Inactiva"
+
+msgid "Invalid path"
+msgstr "Ruta no válida"
+
+msgid "Join ZeroTier"
+msgstr "Unirse a ZeroTier"
+
+msgid "Join this ZeroTier network when the service is running."
+msgstr "Unirse a esta red ZeroTier cuando el servicio esté en ejecución."
+
+msgid "Joined networks reported by the ZeroTier service."
+msgstr "Redes a las que está conectado el servicio ZeroTier."
+
+msgid "Latency, ms"
+msgstr "Latencia, ms"
+
+msgid "Leave empty for all."
+msgstr "Déjalo vacío para usar todas."
+
+msgid "Link"
+msgstr "Enlace"
+
+msgid "Listen port"
+msgstr "Puerto de escucha"
+
+msgid "Loading…"
+msgstr "Cargando…"
+
+msgid "Local config path"
+msgstr "Ruta de configuración local"
+
+msgid "LuCI app - %s"
+msgstr "Aplicación LuCI - %s"
+
+msgid "MAC Address"
+msgstr "Dirección MAC"
+
+msgid "MTU"
+msgstr "MTU"
+
+msgid "Masquerade interfaces"
+msgstr "Interfaces de enmascaramiento"
+
+msgid "Masquerading"
+msgstr "Enmascaramiento"
+
+msgid "Network - %s"
+msgstr "Red - %s"
+
+msgid "Network Device"
+msgstr "Dispositivo de red"
+
+msgid "Network ID"
+msgstr "ID de red"
+
+msgid "Network Information"
+msgstr "Información de la red"
+
+msgid "Network Name"
+msgstr "Nombre de la red"
+
+msgid "Network configuration"
+msgstr "Configuración de red"
+
+msgid "Networks"
+msgstr "Redes"
+
+msgid "Networks Status"
+msgstr "Estado de las redes"
+
+msgid "New Network"
+msgstr "Nueva red"
+
+msgid "No networks."
+msgstr "No hay redes."
+
+msgid "No peers."
+msgstr "No hay nodos remotos."
+
+msgid "Node"
+msgstr "Nodo"
+
+msgid "Node Status"
+msgstr "Estado del nodo"
+
+msgid "Only use this if it was sent from someone you trust."
+msgstr "Úsalo solo si te lo ha enviado alguien de confianza."
+
+msgid "Open website"
+msgstr "Abrir sitio web"
+
+msgid "OpenWrt ZeroTier documentation."
+msgstr "Documentación de ZeroTier en OpenWrt."
+
+msgid "Path"
+msgstr "Ruta"
+
+msgid "Path must be absolute (start with /)"
+msgstr "La ruta debe ser absoluta (empezar por /)"
+
+msgid "Peer Address"
+msgstr "Dirección del nodo remoto"
+
+msgid "Peer Information"
+msgstr "Información del nodo remoto"
+
+msgid "Peers Status"
+msgstr "Estado de los nodos remotos"
+
+msgid "Peers and paths reported by the ZeroTier service."
+msgstr "Nodos remotos y rutas que indica el servicio ZeroTier."
+
+msgid "Persistent configuration directory (to keep other configurations such as controller or moons, etc.)."
+msgstr "Directorio de configuración persistente donde se guardan otros ajustes, como los del controlador o los moons."
+
+msgid "QR"
+msgstr "QR"
+
+msgid "QR code generation requires the luci-lib-uqr package, which is not installed. Install it and try again."
+msgstr "Para generar códigos QR necesitas el paquete luci-lib-uqr. Instálalo y vuelve a intentarlo."
+
+msgid "QR code is not available"
+msgstr "El código QR no está disponible"
+
+msgid "Received"
+msgstr "Recibido"
+
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgid "Restarting ZeroTier service"
+msgstr "Reiniciando el servicio ZeroTier"
+
+msgid "Role"
+msgstr "Función"
+
+msgid "Running"
+msgstr "En ejecución"
+
+msgid "See documentation"
+msgstr "Consultar la documentación"
+
+msgid "Sent"
+msgstr "Enviado"
+
+msgid "Service Control"
+msgstr "Control del servicio"
+
+msgid "Service Status"
+msgstr "Estado del servicio"
+
+msgid "Show QR code"
+msgstr "Mostrar código QR"
+
+msgid "Start"
+msgstr "Iniciar"
+
+msgid "Starting ZeroTier service"
+msgstr "Iniciando el servicio ZeroTier"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Stop"
+msgstr "Detener"
+
+msgid "Stopped"
+msgstr "Detenido"
+
+msgid "Stopping ZeroTier service"
+msgstr "Deteniendo el servicio ZeroTier"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "UDP port used by the ZeroTier service. Default is 9993, set to 0 for a random port."
+msgstr "Puerto UDP que utiliza ZeroTier. El valor predeterminado es 9993. Usa 0 para elegir un puerto al azar."
+
+msgid "Unable to retrieve ZeroTier status"
+msgstr "No se ha podido obtener el estado de ZeroTier"
+
+msgid "Unknown"
+msgstr "Desconocido"
+
+msgid "Use your phone camera to join this ZeroTier network:"
+msgstr "Escanea el código con la cámara del móvil para unirte a esta red ZeroTier:"
+
+msgid "Version"
+msgstr "Versión"
+
+msgid "ZeroTier"
+msgstr "ZeroTier"
+
+msgid "ZeroTier identity secret for this node. Leave empty to generate one automatically on first start."
+msgstr "Secreto de identidad ZeroTier de este nodo. Déjalo vacío para generarlo automáticamente en el primer arranque."
+
+msgid "ZeroTier is an open source, cross-platform and easy to use virtual LAN."
+msgstr "ZeroTier es una red local virtual de código abierto, multiplataforma y fácil de usar."
+
+msgid "ZeroTier rejected the requested action"
+msgstr "ZeroTier ha rechazado la acción solicitada"
+
+msgid "The service did not reach the expected state in time."
+msgstr "El servicio no ha alcanzado el estado esperado dentro del plazo."
